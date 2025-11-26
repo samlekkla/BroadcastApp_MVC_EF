@@ -1,0 +1,122 @@
+@model FeaturedIndexViewModel
+@{
+    ViewData["Title"] = "Featured Broadcasts";
+}
+
+<div>
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h1 class="display-4 text-gradient">Featured Broadcasts</h1>
+        <p class="lead" style="color: #7F8C8D;">Top 10 most-liked broadcasts</p>
+    </div>
+
+    @if (Model.TopBroadcasts != null && Model.TopBroadcasts.Any())
+    {
+        <div style="margin-bottom: 20px; padding: 20px; background: linear-gradient(135deg, #F5A623 0%, #F27F1B 100%); border-radius: 12px; text-align: center; color: white; box-shadow: 0 4px 16px rgba(0,0,0,0.15);">
+            <h3 style="margin: 0; font-weight: bold;">Hall of Fame</h3>
+            <p style="margin: 5px 0 0 0; opacity: 0.9;">These are the most popular broadcasts on the platform</p>
+        </div>
+
+        @for (int i = 0; i < Model.TopBroadcasts.Count; i++)
+        {
+            var broadcast = Model.TopBroadcasts[i];
+            var isLiked = Model.CurrentUserId != null && broadcast.LikedBy?.Any(u => u.Id == Model.CurrentUserId) == true;
+            var likeCount = broadcast.LikedBy?.Count ?? 0;
+            var position = i + 1;
+            var medal = position == 1 ? "1st" : position == 2 ? "2nd" : position == 3 ? "3rd" : $"#{position}";
+
+            <div class="broadcast-card" style="position: relative;">
+                <!-- Position Badge -->
+                <div style="position: absolute; top: -10px; right: -10px; background: linear-gradient(135deg, #F5A623 0%, #F27F1B 100%); color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem; box-shadow: 0 4px 12px rgba(245, 166, 35, 0.4); z-index: 10;">
+                    @medal
+                </div>
+
+                <div class="broadcast-card-header">
+                    @if (!string.IsNullOrEmpty(broadcast.User.ProfileImagePath))
+                    {
+                        <a href="/Users/@broadcast.User.Id">
+                            <img src="@broadcast.User.ProfileImagePath" 
+                                 alt="@broadcast.User.Name" 
+                                 class="broadcast-avatar" />
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="/Users/@broadcast.User.Id">
+                            <div class="broadcast-avatar" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.2rem;">
+                                @broadcast.User.Name?.Substring(0, 1).ToUpper()
+                            </div>
+                        </a>
+                    }
+                    <div>
+                        <p class="broadcast-username">
+                            <a href="/Users/@broadcast.User.Id" style="text-decoration: none; color: inherit;">
+                                @broadcast.User.Name
+                            </a>
+                        </p>
+                        <small class="broadcast-timestamp">
+                            @broadcast.Published.ToShortDateString() at @broadcast.Published.ToShortTimeString()
+                        </small>
+                    </div>
+                </div>
+                
+                <p class="broadcast-message">@broadcast.Message</p>
+                
+                @if (!string.IsNullOrEmpty(broadcast.BroadcastImagePath))
+                {
+                    <div style="margin-top: 15px;">
+                        <img src="@broadcast.BroadcastImagePath" 
+                             alt="Broadcast image" 
+                             class="broadcast-image" />
+                    </div>
+                }
+
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #ECF0F1; display: flex; align-items: center; gap: 15px;">
+                    @if (Model.CurrentUserId != null)
+                    {
+                        @if (isLiked)
+                        {
+                            <form action="/Broadcast/Unlike" method="post" style="display: inline;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="BroadcastId" value="@broadcast.Id" />
+                                <button type="submit" class="like-btn liked" style="background: none; border: none; cursor: pointer; color: #E74C3C; font-weight: bold; padding: 8px 16px; border-radius: 20px; transition: all 0.2s ease;">
+                                    Liked
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form action="/Broadcast/Like" method="post" style="display: inline;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="BroadcastId" value="@broadcast.Id" />
+                                <button type="submit" class="like-btn" style="background: none; border: none; cursor: pointer; color: #7F8C8D; font-weight: 600; padding: 8px 16px; border-radius: 20px; transition: all 0.2s ease;">
+                                    Like
+                                </button>
+                            </form>
+                        }
+                    }
+                    
+                    <span style="color: #F5A623; font-weight: bold; font-size: 1.1rem;">
+                        @likeCount @(likeCount == 1 ? "like" : "likes")
+                    </span>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div style="text-align: center; padding: 80px 20px; background: linear-gradient(135deg, #ECF0F1 0%, #BDC3C7 100%); border-radius: 12px;">
+            <p style="font-size: 4rem; margin-bottom: 15px;">?</p>
+            <h3 style="color: #2C3E50; margin-bottom: 10px;">No Featured Broadcasts Yet</h3>
+            <p style="font-size: 1.1rem; color: #7F8C8D;">Start liking broadcasts to see them featured here!</p>
+        </div>
+    }
+
+    <div style="margin-top: 40px; padding: 25px; background: linear-gradient(135deg, #E8F8F5 0%, #D5F4E6 100%); border-left: 4px solid #2ECC71; border-radius: 8px;">
+        <h4 style="margin: 0 0 10px 0; color: #2C3E50;">How does it work?</h4>
+        <p style="margin: 0; color: #2C3E50; line-height: 1.6;">
+            Featured broadcasts are the top 10 most-liked posts on the platform. 
+            The more likes a broadcast gets, the higher it appears on this page. 
+            Keep creating great content and encourage others to like your broadcasts!
+        </p>
+    </div>
+</div>

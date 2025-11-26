@@ -1,0 +1,68 @@
+﻿@model UsersIndexViewModel
+
+<div>
+    <h1 class="text-gradient" style="margin-bottom: 30px;">🔍 Search for Users</h1>
+
+    <div style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); margin-bottom: 30px;">
+        <form action="/Users" method="get">
+            <div style="position: relative; margin-bottom: 15px;">
+                <input type="text" 
+                       name="Search" 
+                       class="search-input"
+                       placeholder="🔍 Search by username..." 
+                       value="@Model.Search"
+                       style="width: 100%; padding: 15px 50px 15px 20px; border-radius: 30px; border: 2px solid #BDC3C7; font-size: 1rem;" />
+            </div>
+            <button type="submit" 
+                    style="width: 100%; padding: 12px 24px; cursor: pointer; background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%); color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 1rem;">
+                Search Users
+            </button>
+        </form>
+    </div>
+
+    @if (Model.Result != null && Model.Result.Any())
+    {
+        <h2 style="margin-bottom: 25px;">📋 Search Results (@Model.Result.Count())</h2>
+
+        @foreach (var user in Model.Result)
+        {
+            <div class="user-card">
+                <a href="/Users/@user.Id" style="text-decoration: none; color: inherit; display: flex; align-items: center;">
+                    @if (!string.IsNullOrEmpty(user.ProfileImagePath))
+                    {
+                        <img src="@user.ProfileImagePath" 
+                             alt="@user.Name" 
+                             style="width: 50px; height: 50px; border-radius: 50%; margin-right: 15px; border: 2px solid #4A90E2;" />
+                    }
+                    else
+                    {
+                        <div style="width: 50px; height: 50px; border-radius: 50%; margin-right: 15px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.2rem;">
+                            @user.Name?.Substring(0, 1).ToUpper()
+                        </div>
+                    }
+                    <div>
+                        <p style="margin: 0; font-weight: 600; font-size: 1.1rem; color: #2C3E50;">
+                            @user.Name
+                        </p>
+                        <small style="color: #7F8C8D;">Click to view profile</small>
+                    </div>
+                </a>
+            </div>
+        }
+    }
+    else if (!string.IsNullOrEmpty(Model.Search))
+    {
+        <div style="text-align: center; padding: 60px 20px; background: #FDE8E8; border-radius: 12px; border-left: 4px solid #E74C3C;">
+            <p style="font-size: 3rem; margin-bottom: 10px;">🔍</p>
+            <p style="font-size: 1.2rem; color: #E74C3C; font-weight: 600;">No users found matching "@Model.Search"</p>
+            <p style="color: #7F8C8D;">Try searching with a different username</p>
+        </div>
+    }
+    else
+    {
+        <div style="text-align: center; padding: 60px 20px; background: #E8F8F5; border-radius: 12px;">
+            <p style="font-size: 3rem; margin-bottom: 10px;">👥</p>
+            <p style="font-size: 1.2rem; color: #7F8C8D;">Enter a username to start searching</p>
+        </div>
+    }
+</div>

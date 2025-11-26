@@ -1,0 +1,478 @@
+/* ==========================================
+   BROADCAST SOCIAL MEDIA - CUSTOM STYLES
+   Modern, Professional Design
+   ========================================== */
+
+/* === ROOT VARIABLES === */
+:root {
+    --primary-color: #4A90E2;
+    --primary-dark: #357ABD;
+    --secondary-color: #50E3C2;
+    --accent-color: #F5A623;
+    --danger-color: #E74C3C;
+    --success-color: #2ECC71;
+    --dark-bg: #2C3E50;
+    --light-bg: #ECF0F1;
+    --text-primary: #2C3E50;
+    --text-secondary: #7F8C8D;
+    --border-color: #BDC3C7;
+    --shadow-light: 0 2px 8px rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 16px rgba(0, 0, 0, 0.15);
+    --shadow-heavy: 0 8px 24px rgba(0, 0, 0, 0.2);
+    --transition-fast: 0.2s ease;
+    --transition-medium: 0.3s ease;
+    --border-radius: 12px;
+}
+
+/* === GLOBAL STYLES === */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    color: var(--text-primary);
+}
+
+.container {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-heavy);
+    padding: 30px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+/* === NAVIGATION BAR === */
+.navbar {
+    background: white !important;
+    box-shadow: var(--shadow-medium);
+    border-bottom: 3px solid var(--primary-color);
+}
+
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.5rem;
+    color: var(--primary-color) !important;
+    transition: var(--transition-medium);
+}
+
+.navbar-brand:hover {
+    transform: scale(1.05);
+    color: var(--primary-dark) !important;
+}
+
+.nav-link {
+    color: var(--text-primary) !important;
+    font-weight: 500;
+    padding: 0.5rem 1rem !important;
+    margin: 0 0.25rem;
+    border-radius: 8px;
+    transition: var(--transition-fast);
+    position: relative;
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 3px;
+    background: var(--primary-color);
+    transition: var(--transition-medium);
+    transform: translateX(-50%);
+}
+
+.nav-link:hover {
+    background-color: rgba(74, 144, 226, 0.1);
+    color: var(--primary-color) !important;
+}
+
+.nav-link:hover::after {
+    width: 80%;
+}
+
+/* === BUTTONS === */
+.btn, input[type="submit"], button[type="submit"] {
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all var(--transition-medium);
+    border: none;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary, input[type="submit"], button[type="submit"] {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    color: white;
+    box-shadow: var(--shadow-light);
+}
+
+.btn-primary:hover, input[type="submit"]:hover, button[type="submit"]:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-medium);
+}
+
+.btn-primary:active, input[type="submit"]:active, button[type="submit"]:active {
+    transform: translateY(0);
+}
+
+/* Button ripple effect */
+.btn-primary::before, input[type="submit"]::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.btn-primary:active::before, input[type="submit"]:active::before {
+    width: 300px;
+    height: 300px;
+}
+
+/* === BROADCAST CARD === */
+.broadcast-card {
+    background: white;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    margin-bottom: 20px;
+    transition: all var(--transition-medium);
+    position: relative;
+    overflow: hidden;
+}
+
+.broadcast-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--primary-color), var(--secondary-color));
+    transform: scaleY(0);
+    transition: transform var(--transition-medium);
+}
+
+.broadcast-card:hover {
+    box-shadow: var(--shadow-medium);
+    transform: translateY(-4px);
+    border-color: var(--primary-color);
+}
+
+.broadcast-card:hover::before {
+    transform: scaleY(1);
+}
+
+.broadcast-card-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.broadcast-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    margin-right: 15px;
+    border: 3px solid var(--primary-color);
+    box-shadow: var(--shadow-light);
+    transition: var(--transition-medium);
+}
+
+.broadcast-avatar:hover {
+    transform: scale(1.1) rotate(5deg);
+    box-shadow: var(--shadow-medium);
+}
+
+.broadcast-username {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.broadcast-timestamp {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.broadcast-message {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+    margin: 15px 0;
+}
+
+.broadcast-image {
+    max-width: 100%;
+    border-radius: var(--border-radius);
+    margin-top: 15px;
+    box-shadow: var(--shadow-light);
+    transition: var(--transition-medium);
+}
+
+.broadcast-image:hover {
+    transform: scale(1.02);
+    box-shadow: var(--shadow-medium);
+}
+
+/* === FORMS === */
+.form-floating {
+    margin-bottom: 1.5rem;
+}
+
+.form-control, textarea {
+    border-radius: 8px;
+    border: 2px solid var(--border-color);
+    padding: 12px;
+    transition: all var(--transition-fast);
+    font-size: 1rem;
+}
+
+.form-control:focus, textarea:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(74, 144, 226, 0.25);
+    outline: none;
+}
+
+textarea {
+    resize: vertical;
+    font-family: inherit;
+}
+
+/* === PROFILE IMAGE === */
+.profile-image-preview {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid var(--primary-color);
+    box-shadow: var(--shadow-medium);
+    margin-bottom: 20px;
+    transition: var(--transition-medium);
+}
+
+.profile-image-preview:hover {
+    transform: scale(1.05);
+    border-color: var(--secondary-color);
+}
+
+/* === USER PROFILE HEADER === */
+.user-profile-header {
+    display: flex;
+    align-items: center;
+    padding: 30px;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    border-radius: var(--border-radius);
+    margin-bottom: 30px;
+    color: white;
+    box-shadow: var(--shadow-medium);
+}
+
+.user-profile-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 4px solid white;
+    margin-right: 25px;
+    box-shadow: var(--shadow-medium);
+}
+
+.user-profile-name {
+    font-size: 2rem;
+    font-weight: bold;
+    margin: 0;
+}
+
+/* === ALERTS === */
+.alert {
+    border-radius: 8px;
+    border: none;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    animation: slideIn 0.3s ease;
+    box-shadow: var(--shadow-light);
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.alert-danger {
+    background-color: #FDE8E8;
+    color: var(--danger-color);
+    border-left: 4px solid var(--danger-color);
+}
+
+.alert-success {
+    background-color: #E8F8F5;
+    color: var(--success-color);
+    border-left: 4px solid var(--success-color);
+}
+
+/* === SEARCH FUNCTIONALITY === */
+.search-container {
+    margin-bottom: 30px;
+}
+
+.search-input {
+    width: 100%;
+    padding: 15px 20px;
+    border-radius: 30px;
+    border: 2px solid var(--border-color);
+    font-size: 1rem;
+    transition: var(--transition-fast);
+}
+
+.search-input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(74, 144, 226, 0.25);
+    outline: none;
+}
+
+/* === USER CARD === */
+.user-card {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: 20px;
+    margin-bottom: 15px;
+    border: 1px solid var(--border-color);
+    transition: all var(--transition-medium);
+    cursor: pointer;
+}
+
+.user-card:hover {
+    transform: translateX(10px);
+    box-shadow: var(--shadow-medium);
+    border-color: var(--primary-color);
+}
+
+/* === LOADING ANIMATION === */
+.loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(74, 144, 226, 0.3);
+    border-radius: 50%;
+    border-top-color: var(--primary-color);
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* === FADE IN ANIMATION === */
+.fade-in {
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* === FILE INPUT STYLING === */
+input[type="file"] {
+    padding: 10px;
+    border: 2px dashed var(--border-color);
+    border-radius: 8px;
+    width: 100%;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+input[type="file"]:hover {
+    border-color: var(--primary-color);
+    background-color: rgba(74, 144, 226, 0.05);
+}
+
+/* === FOOTER === */
+.footer {
+    background: white;
+    border-top: 3px solid var(--primary-color);
+    padding: 20px 0;
+    margin-top: 50px;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* === SCROLLBAR STYLING === */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--light-bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--primary-color);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-dark);
+}
+
+/* === FEATURED PAGE POSITION BADGE === */
+.position-badge {
+    animation: badgePulse 2s infinite;
+}
+
+@keyframes badgePulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 4px 12px rgba(245, 166, 35, 0.4);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(245, 166, 35, 0.6);
+    }
+}
+
+/* === FEATURED HEADER === */
+.featured-header {
+    background: linear-gradient(135deg, #F5A623 0%, #F27F1B 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(245, 166, 35, 0.3);
+    margin-bottom: 30px;
+}
+
+/* === MEDAL COLORS === */
+.medal-gold {
+    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%) !important;
+}
+
+.medal-silver {
+    background: linear-gradient(135deg, #C0C0C0 0%, #808080 100%) !important;
+}
+
+.medal-bronze {
+    background: linear-gradient(135deg, #CD7F32 0%, #8B4513 100%) !important;
+}

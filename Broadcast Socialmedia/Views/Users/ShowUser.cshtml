@@ -1,0 +1,161 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@using Broadcast_Socialmedia.Data
+@model UsersShowUserViewModel
+@inject UserManager<ApplicationUser> UserManager
+@inject ApplicationDbContext DbContext
+
+@{
+    // Hämta inloggad användare (kan vara null)
+    var loggedInUser = User?.Identity?.IsAuthenticated == true
+        ? await DbContext.Users.Include(u => u.ListeningTo).FirstOrDefaultAsync(u => u.Id == UserManager.GetUserId(User))
+        : null;
+
+    // Check if the logged-in user is already listening to this user
+    var isListening = loggedInUser?.ListeningTo?.Any(u => u.Id == Model.User.Id) ?? false;
+
+    // Check if viewing own profile
+    var isOwnProfile = loggedInUser?.Id == Model.User.Id;
+
+    ViewData["Title"] = Model.User?.Name ?? "User";
+}
+
+<div style="max-width: 900px; margin: 0 auto;">
+    <!-- Profile Header Section -->
+    <div style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); margin-bottom: 30px;">
+        <div style="display: flex; align-items: center; gap: 25px; margin-bottom: 25px;">
+            @if (!string.IsNullOrEmpty(Model.User.ProfileImagePath))
+            {
+                <img src="@Model.User.ProfileImagePath" 
+                     alt="@Model.User.Name" 
+                     style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 4px solid #4A90E2; box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);" />
+            }
+            else
+            {
+                <div style="width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 2.5rem; border: 4px solid #4A90E2; box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);">
+                    @Model.User.Name?.Substring(0, 1).ToUpper()
+                </div>
+            }
+            <div style="flex: 1;">
+                <h1 style="margin: 0 0 15px 0; color: #2C3E50; font-size: 2rem;">@Model.User.Name</h1>
+                
+                <!-- Stats Row -->
+                <div style="display: flex; gap: 30px; margin-bottom: 15px;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: bold; color: #4A90E2;">@Model.Broadcasts.Count</div>
+                        <div style="font-size: 0.9rem; color: #7F8C8D;">Broadcasts</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: bold; color: #2ECC71;">@Model.FollowersCount</div>
+                        <div style="font-size: 0.9rem; color: #7F8C8D;">Followers</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: bold; color: #E67E22;">@Model.FollowingCount</div>
+                        <div style="font-size: 0.9rem; color: #7F8C8D;">Following</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (!isOwnProfile && loggedInUser != null)
+        {
+            <div style="text-align: center;">
+                @if (isListening)
+                {
+                    <form action="/Users/Unlisten" method="post" style="display: inline-block;">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="UserId" value="@Model.User.Id" />
+                        <input type="submit" 
+                               value="Following" 
+                               style="padding: 12px 32px; cursor: pointer; background: #2ECC71; color: white; border: none; border-radius: 8px; font-weight: 600; box-shadow: 0 4px 16px rgba(46, 204, 113, 0.3);" />
+                    </form>
+                }
+                else
+                {
+                    <form action="/Users/Listen" method="post" style="display: inline-block;">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="UserId" value="@Model.User.Id" />
+                        <input type="submit" 
+                               value="+ Follow" 
+                               style="padding: 12px 32px; cursor: pointer; background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%); color: white; border: none; border-radius: 8px; font-weight: 600; box-shadow: 0 4px 16px rgba(74, 144, 226, 0.3);" />
+                    </form>
+                }
+            </div>
+        }
+    </div>
+
+    <h2 style="margin-bottom: 25px;">Broadcasts from @Model.User.Name</h2>
+
+    @if (Model.Broadcasts != null && Model.Broadcasts.Any())
+    {
+        foreach (var broadcast in Model.Broadcasts)
+        {
+            var isLiked = loggedInUser != null && broadcast.LikedBy?.Any(u => u.Id == loggedInUser.Id) == true;
+            var likeCount = broadcast.LikedBy?.Count ?? 0;
+
+            <div class="broadcast-card">
+                <div style="margin-bottom: 10px;">
+                    <small class="broadcast-timestamp">
+                        @broadcast.Published.ToShortDateString() at @broadcast.Published.ToShortTimeString()
+                    </small>
+                </div>
+                
+                <p class="broadcast-message">@broadcast.Message</p>
+                
+                @if (!string.IsNullOrEmpty(broadcast.BroadcastImagePath))
+                {
+                    <div style="margin-top: 15px;">
+                        <img src="@broadcast.BroadcastImagePath" 
+                             alt="Broadcast image" 
+                             class="broadcast-image" />
+                    </div>
+                }
+
+                @if (loggedInUser != null)
+                {
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #ECF0F1; display: flex; align-items: center; gap: 15px;">
+                        @if (isLiked)
+                        {
+                            <form action="/Broadcast/Unlike" method="post" style="display: inline;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="BroadcastId" value="@broadcast.Id" />
+                                <button type="submit" class="like-btn liked" style="background: none; border: none; cursor: pointer; color: #E74C3C; font-weight: bold; padding: 8px 16px; border-radius: 20px; transition: all 0.2s ease;">
+                                    Liked
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form action="/Broadcast/Like" method="post" style="display: inline;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="BroadcastId" value="@broadcast.Id" />
+                                <button type="submit" class="like-btn" style="background: none; border: none; cursor: pointer; color: #7F8C8D; font-weight: 600; padding: 8px 16px; border-radius: 20px; transition: all 0.2s ease;">
+                                    Like
+                                </button>
+                            </form>
+                        }
+                        
+                        <span style="color: #7F8C8D; font-weight: 600;">
+                            @if (likeCount == 1)
+                            {
+                                <text>1 like</text>
+                            }
+                            else if (likeCount > 0)
+                            {
+                                <text>@likeCount likes</text>
+                            }
+                        </span>
+                    </div>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        <div style="text-align: center; padding: 60px 20px; background: #ECF0F1; border-radius: 12px;">
+            <p style="font-size: 3rem; margin-bottom: 10px;">📭</p>
+            <p style="font-size: 1.2rem; color: #7F8C8D;">No broadcasts yet.</p>
+        </div>
+    }
+
+</div>
